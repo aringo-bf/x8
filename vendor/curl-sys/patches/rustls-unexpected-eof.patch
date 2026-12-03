@@ -1,0 +1,17 @@
+--- a/curl/lib/vtls/rustls.c
++++ b/curl/lib/vtls/rustls.c
+@@ -229,6 +229,14 @@
+       backend->data_in_pending = FALSE;
+     }
+     else if(rresult == RUSTLS_RESULT_UNEXPECTED_EOF) {
++      if(*pnread) {
++        /* The peer closed the TCP connection without closing the TLS
++           connection, but there is plaintext that was received already.
++           Deliver it and report the end of the stream: a response that was
++           truncated is detected by the protocol layer. */
++        eof = TRUE;
++        break;
++      }
+       failf(data, "rustls: peer closed TCP connection "
+             "without first closing TLS connection");
+       result = CURLE_RECV_ERROR;

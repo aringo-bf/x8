@@ -1,0 +1,60 @@
+[package]
+name = "x8"
+version = "5.0.0"
+authors = ["Alexander Mironov <sh1yo@tuta.io>"]
+edition = "2024"
+# the locked dependencies need it, the toolchain of the development is
+# pinned by rust-toolchain.toml
+rust-version = "1.95"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/aringo-bf/x8"
+description = "Hidden parameters discovery suite."
+categories = ["command-line-utilities"]
+keywords = ["security", "web", "recon", "content-discovery"]
+readme = "README.md"
+# The publication is blocked: cargo removes the workspace patch when it
+# packages the crate, so the archive would link the published curl-sys,
+# which bundles the libcurl that is affected by CVE-2026-92392. The
+# publication is unblocked when the archive carries the fixes of
+# vendor/curl-sys itself.
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+futures = "0.3"
+url = "2"
+idna = "0.5"
+http = "1"
+regex = "1"
+percent-encoding = "2"
+clap = "4"
+rand = "0.10"
+itertools = "0.14"
+env_logger = "0.11"
+colored = "3"
+diffs = "0.5.1"
+parking_lot = "0.13"
+log = "0.4"
+async-recursion = "1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+indicatif = "0.18"
+indexmap = "2"
+strip-ansi-escapes = "0.2"
+curl = { version = "=0.4.51", default-features = false, features = ["rustls", "static-curl", "http2", "poll_7_68_0"] }
+curl-sys = { version = "=0.4.91", default-features = false }
+cookie = "0.18"
+flate2 = "1"
+
+[dev-dependencies]
+curl = { version = "=0.4.51", default-features = false, features = ["rustls", "static-curl", "http2", "poll_7_68_0"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls-pemfile = "2"
+
+# The published curl-sys package bundles libcurl 8.22.0, which is affected by
+# CVE-2026-92392 (an HTTP/2 upload use-after-free). The vendored copy carries
+# the upstream fix, so the native library of the workspace build is not
+# vulnerable. See vendor/curl-sys/VENDORED.md.
+[patch.crates-io]
+curl-sys = { path = "vendor/curl-sys" }

@@ -1,0 +1,3 @@
+# The patch files of the vendored libcurl are documents: their context lines
+# start with a space, so the whitespace check of git must not look at them.
+vendor/curl-sys/patches/*.patch -whitespace

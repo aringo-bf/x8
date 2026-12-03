@@ -1,0 +1,32 @@
+--- a/curl/lib/setopt.c
++++ b/curl/lib/setopt.c
+@@ -401,9 +401,12 @@
+      */
+     s->opt_no_body = enabled;
+ #ifndef CURL_DISABLE_HTTP
+-    if(s->opt_no_body)
+-      /* in HTTP lingo, no body means using the HEAD request... */
+-      s->method = HTTPREQ_HEAD;
++    if(s->opt_no_body) {
++      /* in HTTP lingo, no body means using the HEAD request... An upload
++         keeps its method: the request still carries a body. */
++      if(s->method != HTTPREQ_PUT)
++        s->method = HTTPREQ_HEAD;
++    }
+     else if(s->method == HTTPREQ_HEAD)
+       s->method = HTTPREQ_GET;
+ #endif
+--- a/curl/lib/url.c
++++ b/curl/lib/url.c
+@@ -2522,8 +2522,9 @@
+   data->state.done = FALSE; /* *_done() is not called yet */
+ 
+   data->req.no_body = data->set.opt_no_body;
+-  if(data->req.no_body)
+-    /* in HTTP lingo, no body means using the HEAD request... */
++  if(data->req.no_body && data->set.method != HTTPREQ_PUT)
++    /* in HTTP lingo, no body means using the HEAD request... An upload
++       keeps its method: the request still carries a body. */
+     data->state.httpreq = HTTPREQ_HEAD;
+ 
+   result = Curl_req_start(&data->req, data);
